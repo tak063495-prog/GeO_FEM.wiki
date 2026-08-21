@@ -17,6 +17,13 @@ git switch master
 git pull --ff-only origin master
 ```
 
+`origin` ではなく `GeOFEM` というリモート名を使う運用も可能です。
+
+```powershell
+git remote rename origin GeOFEM
+git pull --ff-only GeOFEM master
+```
+
 Wikiリポジトリは本体とは別です。
 
 ```powershell

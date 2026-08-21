@@ -25,6 +25,21 @@ git switch master
 git pull --ff-only origin master
 ```
 
+リモート名を `GeOFEM` にする場合は、次のようにcloneします。
+
+```powershell
+git clone -o GeOFEM https://github.com/tak063495-prog/GeO_FEM.git
+cd GeO_FEM
+git pull --ff-only GeOFEM master
+```
+
+既存cloneでは次の一度だけで変更できます。
+
+```powershell
+git remote rename origin GeOFEM
+git pull --ff-only GeOFEM master
+```
+
 Wikiだけを取得する場合:
 
 ```powershell
