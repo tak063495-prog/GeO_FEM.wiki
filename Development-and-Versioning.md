@@ -8,6 +8,25 @@
 
 ## 推奨ワークフロー
 
+### 別PCで更新を取得する
+
+```powershell
+git clone https://github.com/tak063495-prog/GeO_FEM.git
+cd GeO_FEM
+git switch master
+git pull --ff-only origin master
+```
+
+Wikiリポジトリは本体とは別です。
+
+```powershell
+git clone https://github.com/tak063495-prog/GeO_FEM.wiki.git
+cd GeO_FEM.wiki
+git pull --ff-only origin master
+```
+
+### 変更を行う
+
 1. `master`から作業ブランチを作成
 2. 変更理由と対象範囲を明確にして実装
 3. 対象テスト、必要なら全回帰を実行

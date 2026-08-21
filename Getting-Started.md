@@ -18,6 +18,21 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-lock.txt
 ```
 
+別PCや既存の作業コピーを最新化する場合:
+
+```powershell
+git switch master
+git pull --ff-only origin master
+```
+
+Wikiだけを取得する場合:
+
+```powershell
+git clone https://github.com/tak063495-prog/GeO_FEM.wiki.git
+cd GeO_FEM.wiki
+git pull --ff-only origin master
+```
+
 GUIを起動する場合は、依存関係の準備後に次を実行します。
 
 ```powershell
