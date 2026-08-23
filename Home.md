@@ -2,6 +2,8 @@
 
 GeoFEMは、地盤解析向けの2次元有限要素法ソルバーとPySide6 GUIです。
 
+For an English introduction, see [[English Overview]]. The repository README is the primary English project document; the detailed Wiki pages below are currently maintained primarily in Japanese.
+
 ## まず読むページ
 
 - [[Getting Started]]: インストールと最初の解析
@@ -10,6 +12,7 @@ GeoFEMは、地盤解析向けの2次元有限要素法ソルバーとPySide6 GU
 - [[Validation and Limitations]]: 回帰試験、精度の扱い、既知の制約
 - [[Performance and GUI]]: 高速化とGUIの大規模モデル対策
 - [[Development and Versioning]]: GitHubでの開発・バージョン管理
+- [[English Overview]]: English project overview and engineering cautions
 
 ## 現在の基準版
 
