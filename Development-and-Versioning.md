@@ -1,14 +1,15 @@
 # Development and Versioning
 
-## 現在のリリース
+## Branches and Baseline
 
-- `v0.1.0`: 初回基準版
-- 初回基準コミット: `dc7249e18e7fb4e7730f9282bdce590a43727fca`
-- 現在のmasterには公開向けREADME/CHANGELOG整備コミットが追加されています
+- Public source branch: `master`
+- Current baseline: `v0.1.0`
+- Baseline commit: `dc7249e18e7fb4e7730f9282bdce590a43727fca`
+- Wiki repository: `https://github.com/tak063495-prog/GeO_FEM.wiki.git`
 
-## 推奨ワークフロー
+The source repository and Wiki are separate Git repositories. Changes to one do not automatically update the other.
 
-### 別PCで更新を取得する
+## Clone and Pull
 
 ```powershell
 git clone https://github.com/tak063495-prog/GeO_FEM.git
@@ -17,14 +18,14 @@ git switch master
 git pull --ff-only origin master
 ```
 
-`origin` ではなく `GeOFEM` というリモート名を使う運用も可能です。
+The remote can be named `GeOFEM` when that makes local workflows clearer:
 
 ```powershell
 git remote rename origin GeOFEM
 git pull --ff-only GeOFEM master
 ```
 
-Wikiリポジトリは本体とは別です。
+Clone the Wiki separately when editing documentation:
 
 ```powershell
 git clone https://github.com/tak063495-prog/GeO_FEM.wiki.git
@@ -32,30 +33,51 @@ cd GeO_FEM.wiki
 git pull --ff-only origin master
 ```
 
-### 変更を行う
+## Change Workflow
 
-1. `master`から作業ブランチを作成
-2. 変更理由と対象範囲を明確にして実装
-3. 対象テスト、必要なら全回帰を実行
-4. 性能変更はcold/warm、solver/post/I/O、worker=1/autoを記録
-5. 数値変更はFOS bracket、残差、反復数、fallback、failure classを比較
-6. 変更の効果を説明するcommit messageでcommit
-7. GitHubへpushしてレビュー
-8. リリース時に `geofem_app/__init__.py` のversionを更新し、同じ番号の `vX.Y.Z` tagを作成
+1. Create a focused branch from `master`.
+2. State the user-visible, numerical, or performance objective.
+3. Make the smallest coherent change.
+4. Update tests and documentation together with the behavior change.
+5. Run targeted tests; run the full suite when solver, GUI, output, input contracts, or public APIs are affected.
+6. For performance work, record cold/warm, solver/post/I/O, worker, and thread measurements.
+7. For numerical or SRM work, record the bracket, tolerance, residuals, iteration counts, fallback evidence, and failure class.
+8. Review `git diff --check`, the staged file list, and generated-file exclusions.
+9. Commit with a message that describes the effect, then push for review.
 
-## 生成物の扱い
+## Tests and Evidence
 
-ソース、テスト、YAML、設計資料はGitで管理します。`runs/`、`outputs/`、`build/`、`dist/`、仮想環境などは通常コミットしません。
+The minimum full-suite command is:
 
-配布exe、Caseの大きな結果、PDF/VTK一式はGitHub Release assetまたは別Zipにし、使用したYAML、commit、環境情報、summary、analysis_logを添付します。
+```powershell
+python -W error::ResourceWarning -m unittest discover -s tests -p "test_*.py" -v
+```
 
-## 失敗と未解決事項
+Keep large Case outputs outside source commits. A result archive should include the YAML, commit, environment, summary, analysis log, run log, and any relevant CSV/VTK/report outputs.
 
-失敗を隠さず、次の状態を区別して記録します。
+## Versioning and Releases
 
-- fixed: 修正済みで回帰確認済み
-- mitigated: 改善済みだが実ケースや別環境の確認が必要
-- open: 仕様・数値・再現性の検証が残る
-- blocked: 外部仕様、権限、入力資料などが不足
+For a release:
 
-履歴の参照には、リポジトリ内の `development_history_failures_20260821/` を使います。
+1. update the package version in `geofem_app/__init__.py`
+2. update `CHANGELOG.md`
+3. run the relevant regression and packaging checks
+4. create a matching `vX.Y.Z` tag
+5. publish executable builds and large result archives as GitHub Release assets
+
+Do not commit virtual environments, `build/`, `dist/`, run directories, credentials, or generated temporary output. The MIT license is in `LICENSE`; dependency and external-tool licenses remain applicable.
+
+## Failure Classification
+
+Record the state explicitly:
+
+- `fixed`: corrected and covered by regression evidence
+- `mitigated`: improved, but real-case or environment coverage remains
+- `open`: specification, numerical, or reproducibility work remains
+- `blocked`: external data, access, or specification prevents progress
+
+Historical lessons are kept in the repository [development failure archive](https://github.com/tak063495-prog/GeO_FEM/tree/master/development_history_failures_20260821). Do not silently delete an unresolved limitation from the record.
+
+## Community and Security
+
+Use the repository [CONTRIBUTING.md](https://github.com/tak063495-prog/GeO_FEM/blob/master/CONTRIBUTING.md) for pull requests, [SECURITY.md](https://github.com/tak063495-prog/GeO_FEM/blob/master/SECURITY.md) for vulnerabilities, and [CITATION.cff](https://github.com/tak063495-prog/GeO_FEM/blob/master/CITATION.cff) when citing the software.

@@ -1,50 +1,68 @@
 # SRM and FOS
 
-## FOSとは
+## What SRM Computes
 
-SRMでは、粘着力や摩擦強度などの材料強度をfactorで低減し、安定・不安定の境界から安全率を推定します。GeoFEMはstable factor、failed factor、bracket、factor toleranceを結果へ保存します。
+The strength-reduction method reduces soil strength parameters by a factor and searches for the boundary between stable and failed solutions. The result is an estimated factor of safety (FOS), together with the stable factor, failed factor, bracket, tolerance, and diagnostic evidence.
 
-## 探索モード
+The exact numerical result depends on the material definition, mesh, boundary conditions, load staging, constitutive integration, convergence policy, and failure definition. A published reference value is a comparison target, not an automatic correctness criterion.
 
-- `auto`: 診断ログを使って探索を効率化
-- `adaptive bracket`: 粗探索後に境界を絞り込む
-- `bisection`: stable/failed bracketを二分
-- `lookahead`: 先読みを並列実行するが、採用順序は維持
-- `strict confirmation`: factor toleranceを狭くして厳格確認
+## Search Policies
 
-高速探索のtrialが完了した順番でFOSに採用されることはありません。`preserve_decision_order=true` を基準に、従来のfactor採用順序を維持します。
+- `auto`: select a search strategy using trial diagnostics and configured policy
+- `adaptive_bracket`: perform a coarse exploration, then narrow the stable/failed interval
+- `bisection`: repeatedly halve an established bracket
+- `lookahead`: execute candidate trials in parallel while preserving decision order
+- `strict confirmation`: recompute or verify the final interval using a tighter tolerance and stricter evidence
 
-## 失敗trialの扱い
+The accepted result is based on the configured decision order, not on whichever parallel trial finishes first. Keep `preserve_decision_order=true` when reproducibility and comparable FOS decisions matter.
 
-非収束trialは、次の状態を分けて扱います。
+## Interpreting Trial Status
 
-- 物理的なfailure候補
-- 数値非収束
-- 追加確認が必要な不確定trial
-- ユーザー中断・協調キャンセル
-- 先読みしたが判定に未使用のtrial
+A failed trial is not automatically a physical collapse. Distinguish at least:
 
-`plastic_ratio`だけでfailureを決めず、次の診断指標を併用します。
+- physical failure evidence
+- numerical non-convergence
+- a suspect trial requiring strict confirmation
+- user interruption or cooperative cancellation
+- a speculative lookahead trial that was never needed for the final decision
 
-- `last_accepted_load_factor`
-- `accepted_increment_count`
-- `cutback_count`、`final_step_size`
-- Newton反復数、line search減少数
-- 残差減少率、最終残差
-- 塑性率、最大/平均/上位percentile塑性ひずみ
-- plastic clusterの連結性と境界到達
-- `min_det_j`、変位、仕事比
+The following indicators should be reviewed together:
 
-## 信頼度
+| Indicator | Interpretation |
+| --- | --- |
+| `plastic_ratio` and its change | spread of the plastic zone |
+| equivalent plastic strain statistics | local concentration versus broadening |
+| yielded count and connected cluster | possible slip-surface continuity |
+| cluster boundary span | whether the plastic path reaches a relevant boundary |
+| `last_accepted_load_factor` | how far a failed trial progressed |
+| accepted increments, cutbacks, final step size | increment-control difficulty |
+| Newton and line-search counters | iterative difficulty |
+| residual norm and reduction ratio | approaching convergence versus divergence |
+| `min_det_j` | mesh distortion or geometric failure |
+| displacement and increment norms | sudden kinematic change |
+| internal/external work ratio | force or energy balance evidence |
 
-`factor_of_safety_status=material_fallback_evidence`、`factor_of_safety_confidence=limited`、`material_fallback_verification_required=true` の結果は、収束していても厳格確認前の値です。
+No single indicator is a universal failure criterion. `plastic_ratio` is useful context, but it must not be used alone to declare collapse.
 
-論文値との差は、まず材料定数、メッシュ、境界条件、荷重経路、構成則、failure定義を分離して検証します。論文値への一致を自動的な正解条件にはしません。
+## Confidence and Fallback Evidence
 
-## 推奨手順
+Treat the following statuses as requiring additional review:
 
-1. まず `auto` で広い範囲を探索
-2. stable/failed bracketと診断ログを確認
-3. 同じYAMLをworker=1でstrict confirmation
-4. `factor_tol`、fallback、regularization、残差、mesh qualityを記録
-5. 最終報告にはFOSだけでなく、bracketとconfidenceを併記
+- `factor_of_safety_status=material_fallback_evidence`
+- `factor_of_safety_confidence=limited`
+- `material_fallback_verification_required=true`
+
+Regularization and fallback can be valuable numerical safeguards, but they may change the constitutive path near failure. Record their counts and locations when available. A strict confirmation run should use the same YAML, commit, environment, and relevant worker/thread policy as the exploratory run.
+
+## Recommended Procedure
+
+1. Run `auto` or `adaptive_bracket` over a broad enough range.
+2. Inspect the accepted trial sequence and stable/failed bracket.
+3. Review the failure diagnostics rather than relying on `converged` alone.
+4. Run strict confirmation with the same input and a documented `factor_tol`.
+5. Compare fallback, regularization, residual, mesh-quality, and displacement evidence.
+6. Report FOS, bracket, tolerance, confidence/status, failure class, and runtime together.
+
+## Reproducibility Checklist
+
+Save the exact YAML, commit, Python and dependency versions, CPU/memory information, BLAS/Numba thread settings, SRM worker policy, output directory, `summary.json`, `analysis_log`, and the final run log. Parallel execution changes elapsed time and can change speculative completion order, so compare the accepted decision sequence as well as wall-clock time.

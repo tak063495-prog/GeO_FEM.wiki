@@ -9,6 +9,15 @@ GeoFEM is a 2D geotechnical finite-element solver with a PySide6 GUI and a comma
 3. Run a small example before starting a large SRM case.
 4. Preserve the YAML, commit, environment, worker policy, stable/failed bracket, and `analysis_log` with every engineering result.
 
+Use the Wiki navigation for the full English documentation path:
+
+- [[Getting Started]] for setup and first runs
+- [[Solver and Analysis]] for supported paths and output contracts
+- [[SRM and FOS]] for factor search and failure evidence
+- [[Validation and Limitations]] for regression and scope
+- [[Performance and GUI]] for timing and large-mesh behavior
+- [[Development and Versioning]] for source and release workflow
+
 ## Accuracy and FOS
 
 `converged=true` means that the numerical iteration met the configured convergence condition. It does not independently validate an engineering FOS. Review the stable/failed bracket, `factor_tol`, failure class, fallback or regularization evidence, residual diagnostics, mesh quality, boundary conditions, load path, and failure definition together.
@@ -23,4 +32,20 @@ SRM performance depends strongly on mesh size, factor search policy, worker coun
 
 Use `master` as the source branch. See the repository [contribution guide](https://github.com/tak063495-prog/GeO_FEM/blob/master/CONTRIBUTING.md), [security policy](https://github.com/tak063495-prog/GeO_FEM/blob/master/SECURITY.md), [changelog](https://github.com/tak063495-prog/GeO_FEM/blob/master/CHANGELOG.md), and [citation metadata](https://github.com/tak063495-prog/GeO_FEM/blob/master/CITATION.cff).
 
-The detailed Wiki pages are currently maintained primarily in Japanese. Use this page and the English repository README as the public English entry points.
+## Language Policy
+
+English is the primary public documentation language for the repository and Wiki. Japanese translations and detailed engineering notes remain available in the source repository because the project was developed and validated primarily in Japanese. When a translation differs, the English README and the current source/Wiki page define the public workflow; numerical details should always be checked against the YAML and logs.
+
+## Reproducibility Minimum
+
+For a result that another engineer should be able to review, retain:
+
+- exact YAML and mesh inputs
+- source commit and package version
+- Python and numerical dependency versions
+- CPU, memory, BLAS/Numba thread settings, and SRM worker policy
+- `summary.json`, `analysis_log`, and `run.log`
+- stable/failed FOS bracket, `factor_tol`, confidence/status, and failure class
+- relevant CSV, VTK, HTML, or PDF outputs
+
+This record is more important than a single final scalar, especially when a trial uses regularization, fallback, speculative lookahead, or a non-default convergence policy.
